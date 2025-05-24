@@ -1,11 +1,10 @@
 #####################################################################
-# Digital Implementat	@mkdir -p $(DRC_DIR)/digital
-	@echo "Running DRC check on $(PBUF_DESIGN_NAME).gds..."
-	python3 $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
-		--path=$(realpath $(DIGITAL_GDS_DIR))/$(PBUF_DESIGN_NAME).gds \
-		--run_dir=$(realpath $(DRC_DIR))/digital/ \
-		$(DRC_PARAMS)ow for ASIC modules
+# Digital Implementation Flow for ASIC modules
 #####################################################################
+
+# Virtual environment variables - passed from parent Makefile
+VENV ?= $(realpath ../.venv)
+PYTHON ?= $(VENV)/bin/python
 
 # Directory for digital implementation files
 DIGITAL_DIR := ../build/digital
@@ -27,7 +26,7 @@ DRC_PARAMS := --variant=C
 # Tools
 YOSYS := yosys
 OPENROAD := openroad
-OPENLANE := openlane
+OPENLANE := $(VENV)/bin/openlane
 DRC_DIR := ../build/drc
 
 #####################################################################
@@ -88,7 +87,7 @@ synth-pbuf: $(PBUF_VERILOG_SRC) $(PBUF_SYNTH_SCRIPT) | $(SYNTH_DIR)
 # OpenLane2 implementation target for pbuf6
 openlane-pbuf: synth-pbuf $(PBUF_OPENLANE_CONFIG) | $(PNR_DIR) $(DIGITAL_GDS_DIR)
 	@echo "Running OpenLane2 flow for $(PBUF_DESIGN_NAME)..."
-	$(OPENLANE) --flow=hardening --config=$(PBUF_OPENLANE_CONFIG) --run-dir=$(PNR_DIR)
+	@. $(VENV)/bin/activate && $(OPENLANE) --flow=hardening --config=$(PBUF_OPENLANE_CONFIG) --run-dir=$(PNR_DIR)
 	@cp $(PNR_DIR)/runs/$(PBUF_DESIGN_NAME)/final/gds/$(PBUF_DESIGN_NAME).gds $(DIGITAL_GDS_DIR)/
 	@echo "OpenLane2 flow completed. GDS available at $(DIGITAL_GDS_DIR)/$(PBUF_DESIGN_NAME).gds"
 
@@ -96,7 +95,7 @@ openlane-pbuf: synth-pbuf $(PBUF_OPENLANE_CONFIG) | $(PNR_DIR) $(DIGITAL_GDS_DIR
 drc-pbuf: openlane-pbuf | $(DRC_DIR)
 	@mkdir -p $(DRC_DIR)/digital
 	@echo "Running DRC check on $(PBUF_DESIGN_NAME).gds..."
-	python3 $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
+	$(PYTHON) $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
 		--gds $(realpath $(DIGITAL_GDS_DIR))/$(PBUF_DESIGN_NAME).gds \
 		--output $(realpath $(DRC_DIR))/digital/$(PBUF_DESIGN_NAME)_drc.lyrdb \
 		$(DRC_PARAMS)

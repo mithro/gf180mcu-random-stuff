@@ -1,4 +1,4 @@
-.PHONY: setup clean run shell metal-grid dense-via-array drc drc-metal-grid drc-dense-via-array all modules-flow
+.PHONY: setup clean run shell metal-grid dense-via-array drc drc-metal-grid drc-dense-via-array all modules-flow setup-openlane setup-pnr lutu-pr
 
 VENV := $(realpath .venv)
 PYTHON := $(VENV)/bin/python
@@ -31,13 +31,32 @@ $(VENV)/bin/activate:
 
 $(REQ_STAMP): requirements.txt | $(VENV)/bin/activate
 	$(PIP) install -r requirements.txt
-		touch $(REQ_STAMP)
+	touch $(REQ_STAMP)
 
 clean:
 	rm -rf $(VENV)
 	rm -f *.gds
 	rm -rf build/gds
 	rm -rf build/drc
+
+setup-openlane: setup
+	@echo "Setting up OpenLane in the virtual environment..."
+	@. $(VENV)/bin/activate && pip install --upgrade pip && \
+	if ! which openlane > /dev/null; then \
+		echo "Installing OpenLane..." && \
+		pip install openlane && \
+		echo "OpenLane installation completed."; \
+	else \
+		echo "OpenLane is already installed."; \
+	fi
+
+setup-pnr: setup-openlane
+	@echo "Setting up additional Place and Route dependencies..."
+	@. $(VENV)/bin/activate && pip install --upgrade siliconcompiler klayout
+	@if [ -f scripts/setup_pnr_tools.sh ]; then \
+		echo "Running complete P&R tools setup script..."; \
+		scripts/setup_pnr_tools.sh $(VENV); \
+	fi
 
 shell: setup
 	@echo "Starting shell with activated Python virtual environment..."
@@ -126,9 +145,14 @@ $(DRC_DIR)/via_array/%_drc.lyrdb: $(GDS_DIR)/%.gds | $(DRC_DIR)
 	@echo "DRC report generated: $@"
 
 # Include modules Makefile for digital flows
-modules-flow:
+modules-flow: setup
 	@echo "Running digital implementation flow for modules..."
-	@$(MAKE) -C modules
+	@$(MAKE) -C modules VENV=$(VENV) PYTHON=$(PYTHON)
+
+# Target specifically for lutu place and route
+lutu-pr: setup-pnr
+	@echo "Running place and route for lutu.v..."
+	@$(MAKE) -C modules/lut lutu-flow VENV=$(VENV) PYTHON=$(PYTHON)
 
 # Add modules to the 'all' target
 all: run metal-grid dense-via-array modules-flow
