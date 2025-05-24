@@ -4,7 +4,7 @@
 MODULE_NAME := lut
 
 # Include common module settings
-include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../module-common.mk
+include ../module-common.mk
 
 # Default target
 all: test
@@ -13,7 +13,7 @@ all: test
 test:
 	$(MAKE) -C test
 
-clean: clean-module
+clean:: # Module-specific clean handled by module-common.mk
 
 #####################################################################
 # Digital Implementation Flow for LUTU using OpenROAD

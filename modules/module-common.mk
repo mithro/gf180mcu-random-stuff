@@ -1,7 +1,7 @@
 # Common Makefile settings for module directories
 
 # Include the project-wide common settings
-include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)/common.mk
+include ../common.mk
 
 # Module-specific settings
 SYNTH_DIR ?= $(DIGITAL_DIR)/$(MODULE_NAME)/synth
@@ -17,7 +17,9 @@ test:
 	$(MAKE) -C test
 
 # Generic clean rule
-clean-module:
+clean:: clean-module
+
+clean-module::
 	@echo "Cleaning $(MODULE_NAME) module artifacts..."
 	@rm -rf $(SYNTH_DIR) $(PNR_DIR) $(MODULE_GDS_DIR)
-	$(MAKE) -C test clean
+	@if [ -d test ]; then $(MAKE) -C test clean; fi

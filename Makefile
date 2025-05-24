@@ -8,7 +8,7 @@ PDK_PATH := $(PWD)/gf180mcu-pdk
 DRC_SCRIPT := $(PDK_PATH)/libraries/gf180mcu_fd_pr/latest/rules/klayout/drc/run_drc_parallel.py
 
 # Additional clean dependencies
-clean: 
+clean:: 
 	rm -rf $(VENV)
 	rm -f *.gds
 

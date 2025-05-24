@@ -74,7 +74,7 @@ $(DRC_DIR)/%.lyrdb: $(GDS_DIR)/%.gds | $(DRC_DIR)
 
 setup: $(REQ_STAMP)
 
-clean:
+clean::
 	@echo "Cleaning common build artifacts..."
 	@rm -rf $(BUILD_DIR)
 

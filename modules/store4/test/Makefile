@@ -27,18 +27,12 @@ test: $(OUTPUT)
 view: test
 	$(WAVEFORM_VIEWER) $(VCD) &
 
-# Clean up generated files
-clean:
-	rm -f $(OUTPUT) $(VCD)
-
-.PHONY: all test view clean
-
-# View waveform
+# View waveform using standard naming
 wave: $(VCD)
 	$(WAVEFORM_VIEWER) $(VCD) &
 
-# Clean
-clean:
+# Override the clean target from test-common.mk
+clean::
 	rm -f $(OUTPUT) $(VCD) *.vvp
 
-.PHONY: all test wave clean
+.PHONY: all test view wave
