@@ -1,7 +1,7 @@
 # Common Makefile settings for test directories
 
 # Include the project-wide common settings
-include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../..)/common.mk
+include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../)/common.mk
 
 # Define test-specific variables
 IVERILOG ?= iverilog
@@ -23,6 +23,6 @@ wave-%: %.vcd
 	$(WAVEFORM_VIEWER) $< &
 
 # Generic clean rule
-clean:
+clean::
 	@echo "Cleaning test artifacts..."
 	@rm -f *.test *.vcd

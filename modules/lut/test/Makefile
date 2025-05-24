@@ -44,8 +44,8 @@ wave-lut2: $(LUT2_VCD)
 wave-lutu: $(LUTU_VCD)
 	$(WAVEFORM_VIEWER) $(LUTU_VCD) &
 
-# Clean targets
-clean:
+# Override the clean target from test-common.mk
+clean::
 	rm -f $(LUT2_OUTPUT) $(LUT2_VCD) $(LUTU_OUTPUT) $(LUTU_VCD) *.log
 
-.PHONY: all test-lut2 test-lutu wave-lut2 wave-lutu clean
+.PHONY: all test-lut2 test-lutu wave-lut2 wave-lutu

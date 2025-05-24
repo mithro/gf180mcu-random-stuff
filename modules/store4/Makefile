@@ -4,9 +4,9 @@
 MODULE_NAME := store4
 
 # Include common module settings
-include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../module-common.mk
+include ../module-common.mk
 
 # Default target
 all: test
 
-clean: clean-module
+clean:: # Module-specific clean handled by module-common.mk

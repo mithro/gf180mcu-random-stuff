@@ -25,8 +25,8 @@ test: $(OUTPUT)
 wave: $(VCD)
 	$(WAVEFORM_VIEWER) $(VCD) &
 
-# Clean up
-clean:
+# Override the clean target from test-common.mk
+clean::
 	rm -f $(OUTPUT) $(VCD)
 
-.PHONY: all test wave clean
+.PHONY: all test wave
