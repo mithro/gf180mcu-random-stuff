@@ -2,32 +2,11 @@
 # Digital Implementation Flow for ASIC modules
 #####################################################################
 
-# Virtual environment variables - passed from parent Makefile
-VENV ?= $(realpath ../.venv)
-PYTHON ?= $(VENV)/bin/python
+# Include common settings
+include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../common.mk
 
-# Directory for digital implementation files
-DIGITAL_DIR := ../build/digital
-SYNTH_DIR := $(DIGITAL_DIR)/synth
-PNR_DIR := $(DIGITAL_DIR)/pnr
-DIGITAL_GDS_DIR := $(DIGITAL_DIR)/gds
-
-# Path to the GF180MCU PDK from volare
-PDK_PATH := /home/tim/.volare/gf180mcuA
-
-# PDK configuration for OpenLane2
-PDK := gf180mcu
-PDK_VARIANTS := 3.3V
-STD_CELL_LIBRARY := gf180mcu_fd_sc_mcu7t5v0
-
-# Define DRC parameters based on option C (metal_top=9K, mim_option=B, metal_level=5LM)
-DRC_PARAMS := --variant=C
-
-# Tools
-YOSYS := yosys
-OPENROAD := openroad
-OPENLANE := $(VENV)/bin/openlane
-DRC_DIR := ../build/drc
+# Adjust paths relative to this directory
+DIGITAL_DIR := $(BUILD_DIR)/digital
 
 #####################################################################
 # pbuf6 module implementation

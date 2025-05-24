@@ -1,19 +1,10 @@
 # Makefile for lut module tests
 
+# Include common test settings
+include $(abspath $(dir $(lastword $(MAKEFILE_LIST))))/../../test-common.mk
+
 # Default target
 all: test-lut2 test-lutu
-
-# Define variables
-IVERILOG = iverilog
-VVP = vvp
-WAVEFORM_VIEWER = gtkwave
-
-# PDK variables
-PDK_PATH = /home/tim/.volare/volare/gf180mcu/versions/18dbe6102a36303bb8942b490efb0f33d2815bdb/gf180mcuA
-PDK_LIBRARY = $(PDK_PATH)/libs.ref/gf180mcu_fd_sc_mcu7t5v0/verilog
-
-# PDK cell files for both tests
-PDK_CELLS = $(PDK_LIBRARY)/primitives.v $(PDK_LIBRARY)/gf180mcu_fd_sc_mcu7t5v0.v
 
 # LUT2 test files
 LUT2_SRC = ../lut2.v ../../store/store_2x2.v
@@ -29,11 +20,11 @@ LUTU_VCD = lutu_test.vcd
 
 # Compile the LUT2 test
 $(LUT2_OUTPUT): $(LUT2_SRC) $(LUT2_TEST_SRC) $(PDK_CELLS)
-	$(IVERILOG) -DFUNCTIONAL -I$(PDK_LIBRARY) -o $(LUT2_OUTPUT) $(LUT2_TEST_SRC) $(LUT2_SRC) $(PDK_CELLS)
+	$(IVERILOG) $(IVERILOG_FLAGS) -o $(LUT2_OUTPUT) $(LUT2_TEST_SRC) $(LUT2_SRC) $(PDK_CELLS)
 
 # Compile the LUTU test
 $(LUTU_OUTPUT): $(LUTU_SRC) $(LUTU_TEST_SRC) $(PDK_CELLS)
-	$(IVERILOG) -DFUNCTIONAL -I$(PDK_LIBRARY) -o $(LUTU_OUTPUT) $(LUTU_TEST_SRC) $(LUTU_SRC) $(PDK_CELLS)
+	$(IVERILOG) $(IVERILOG_FLAGS) -o $(LUTU_OUTPUT) $(LUTU_TEST_SRC) $(LUTU_SRC) $(PDK_CELLS)
 
 # Run the LUT2 test
 test-lut2: $(LUT2_OUTPUT)
