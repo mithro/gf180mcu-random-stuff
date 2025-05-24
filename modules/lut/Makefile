@@ -1,5 +1,11 @@
 # Makefile for lut2 module
 
+# Module name for the common module settings
+MODULE_NAME := lut
+
+# Include common module settings
+include $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../module-common.mk
+
 # Default target
 all: test
 
@@ -7,39 +13,11 @@ all: test
 test:
 	$(MAKE) -C test
 
-clean:
-	$(MAKE) -C test clean
+clean: clean-module
 
 #####################################################################
 # Digital Implementation Flow for LUTU using OpenROAD
 #####################################################################
-
-# Directory for digital implementation files
-DIGITAL_DIR := ../../build/digital/lut
-SYNTH_DIR := $(DIGITAL_DIR)/synth
-PNR_DIR := $(DIGITAL_DIR)/pnr
-DIGITAL_GDS_DIR := $(DIGITAL_DIR)/gds
-
-# Path to the GF180MCU PDK from volare
-PDK_PATH := /home/tim/.volare/gf180mcuA
-
-# PDK configuration
-PDK := gf180mcu
-PDK_VARIANTS := 3.3V
-STD_CELL_LIBRARY := gf180mcu_fd_sc_mcu7t5v0
-
-# DRC parameters based on option C (metal_top=9K, mim_option=B, metal_level=5LM)
-DRC_PARAMS := --variant=C
-
-# Virtual environment variables - passed from parent Makefile
-VENV ?= $(realpath ../../.venv)
-PYTHON ?= $(VENV)/bin/python
-
-# Tools
-YOSYS := yosys
-OPENROAD := openroad
-OPENLANE := $(VENV)/bin/openlane
-DRC_DIR := ../../build/drc
 
 # Source files for lutu
 LUTU_VERILOG_SRC := lutu.v ../store/store_2x2.v
