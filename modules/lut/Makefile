@@ -31,10 +31,14 @@ STD_CELL_LIBRARY := gf180mcu_fd_sc_mcu7t5v0
 # DRC parameters based on option C (metal_top=9K, mim_option=B, metal_level=5LM)
 DRC_PARAMS := --variant=C
 
+# Virtual environment variables - passed from parent Makefile
+VENV ?= $(realpath ../../.venv)
+PYTHON ?= $(VENV)/bin/python
+
 # Tools
 YOSYS := yosys
 OPENROAD := openroad
-OPENLANE := openlane
+OPENLANE := $(VENV)/bin/openlane
 DRC_DIR := ../../build/drc
 
 # Source files for lutu
@@ -94,26 +98,26 @@ synth-lutu: $(LUTU_VERILOG_SRC) $(LUTU_SYNTH_SCRIPT) | $(SYNTH_DIR)
 
 # Check for OpenLane installation
 check-openlane:
-	@which $(OPENLANE) > /dev/null 2>&1 || (echo "Error: OpenLane not found. Please install OpenLane following the instructions at https://openlane.readthedocs.io/en/latest/getting_started/installation/installation.html" && exit 1)
+	@. $(VENV)/bin/activate && which openlane > /dev/null 2>&1 || (echo "Error: OpenLane not found. Please run 'make setup-openlane' from the root directory" && exit 1)
 	@echo "OpenLane installation found."
 
 # OpenLane2 implementation target for lutu
 openlane-lutu: check-openlane synth-lutu $(LUTU_OPENLANE_CONFIG) | $(PNR_DIR) $(DIGITAL_GDS_DIR)
 	@echo "Running OpenLane2 flow for $(LUTU_DESIGN_NAME)..."
-	$(OPENLANE) --flow=hardening --config=$(LUTU_OPENLANE_CONFIG) --run-dir=$(PNR_DIR)
+	@. $(VENV)/bin/activate && $(OPENLANE) --flow=hardening --config=$(LUTU_OPENLANE_CONFIG) --run-dir=$(PNR_DIR)
 	@cp $(PNR_DIR)/runs/$(LUTU_DESIGN_NAME)/final/gds/$(LUTU_DESIGN_NAME).gds $(DIGITAL_GDS_DIR)/
 	@echo "OpenLane2 flow completed. GDS available at $(DIGITAL_GDS_DIR)/$(LUTU_DESIGN_NAME).gds"
 
 # Check for DRC dependencies
 check-drc-deps:
-	@python3 -c "import docopt" > /dev/null 2>&1 || (echo "Error: Python package 'docopt' not found. Please install it using: pip3 install docopt" && exit 1)
+	@$(PYTHON) -c "import docopt" > /dev/null 2>&1 || (echo "Error: Python package 'docopt' not found. Please run 'make setup' from the root directory" && exit 1)
 	@echo "DRC dependencies found."
 
 # DRC check for the generated GDS of lutu
 drc-lutu: openlane-lutu check-drc-deps | $(DRC_DIR)
 	@mkdir -p $(DRC_DIR)/digital/lut
 	@echo "Running DRC check on $(LUTU_DESIGN_NAME).gds..."
-	python3 $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
+	$(PYTHON) $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
 		--path=$(realpath $(DIGITAL_GDS_DIR))/$(LUTU_DESIGN_NAME).gds \
 		--run_dir=$(realpath $(DRC_DIR))/digital/lut/ \
 		$(DRC_PARAMS)
@@ -121,7 +125,7 @@ drc-lutu: openlane-lutu check-drc-deps | $(DRC_DIR)
 
 # View GDS in KLayout for lutu
 view-lutu-gds: openlane-lutu
-	klayout $(DIGITAL_GDS_DIR)/$(LUTU_DESIGN_NAME).gds &
+	@. $(VENV)/bin/activate && klayout $(DIGITAL_GDS_DIR)/$(LUTU_DESIGN_NAME).gds &
 
 # Full digital flow target for lutu
 lutu-flow: synth-lutu openlane-lutu drc-lutu
