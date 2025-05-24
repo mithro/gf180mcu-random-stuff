@@ -36,18 +36,14 @@ LUTU_OPENLANE_CONFIG := $(SYNTH_DIR)/lutu_config.json
 $(DIGITAL_DIR) $(SYNTH_DIR) $(PNR_DIR) $(DIGITAL_GDS_DIR):
 	@mkdir -p $@
 
-# Create Yosys synthesis script for lutu
+# Create Yosys synthesis script for lutu (minimal flow for direct standard cell instantiation)
 $(LUTU_SYNTH_SCRIPT): | $(DIGITAL_DIR)
 	@mkdir -p $(dir $@)
-	@echo "# Synthesis script for $(LUTU_DESIGN_NAME)" > $@
+	@echo "# Synthesis script for $(LUTU_DESIGN_NAME) - minimal flow" > $@
 	@echo "read_verilog $(LUTU_VERILOG_SRC)" >> $@
 	@echo "read_verilog $(PDK_VERILOG)" >> $@
 	@echo "hierarchy -check -top $(LUTU_DESIGN_NAME)" >> $@
-	@echo "proc; opt; fsm; opt; memory; opt" >> $@
-	@echo "techmap; opt" >> $@
-	@echo "dfflibmap -liberty $(PDK_PATH)/libs.ref/$(STD_CELL_LIBRARY)/lib/$(STD_CELL_LIBRARY)__tt_025C_3v30.lib" >> $@
-	@echo "abc -liberty $(PDK_PATH)/libs.ref/$(STD_CELL_LIBRARY)/lib/$(STD_CELL_LIBRARY)__tt_025C_3v30.lib" >> $@
-	@echo "clean" >> $@
+	@echo "check -assert" >> $@
 	@echo "write_verilog -noattr $(SYNTH_DIR)/$(LUTU_DESIGN_NAME)_synth.v" >> $@
 
 # Create OpenLane2 configuration file for lutu
@@ -63,16 +59,16 @@ $(LUTU_OPENLANE_CONFIG): | $(DIGITAL_DIR)
 	@echo '  "CELL_LIBRARY": "$(STD_CELL_LIBRARY)",' >> $@
 	@echo '  "PL_TARGET_DENSITY": 0.6,' >> $@
 	@echo '  "FP_CORE_UTIL": 50,' >> $@
-	@echo '  "SYNTH_ELABORATE_ONLY": false,' >> $@
+	@echo '  "SYNTH_ELABORATE_ONLY": true,' >> $@
 	@echo '  "SYNTH_NO_FLAT": true,' >> $@
 	@echo '  "DESIGN_IS_CORE": false' >> $@
 	@echo '}' >> $@
 
-# Synthesis target for lutu
+# Synthesis target for lutu (minimal flow - preserves direct standard cell instantiations)
 synth-lutu: $(LUTU_VERILOG_SRC) $(LUTU_SYNTH_SCRIPT) | $(SYNTH_DIR)
-	@echo "Synthesizing $(LUTU_DESIGN_NAME) using Yosys..."
+	@echo "Preparing $(LUTU_DESIGN_NAME) using minimal Yosys flow (preserving standard cells)..."
 	$(YOSYS) -c $(LUTU_SYNTH_SCRIPT)
-	@echo "Synthesis completed. Output at $(SYNTH_DIR)/$(LUTU_DESIGN_NAME)_synth.v"
+	@echo "Preparation completed. Output at $(SYNTH_DIR)/$(LUTU_DESIGN_NAME)_synth.v"
 
 # Check for OpenLane installation
 check-openlane:
