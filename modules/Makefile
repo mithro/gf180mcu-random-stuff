@@ -1,5 +1,10 @@
 #####################################################################
-# Digital Implementation Flow for ASIC modules
+# Digital Implementat	@mkdir -p $(DRC_DIR)/digital
+	@echo "Running DRC check on $(PBUF_DESIGN_NAME).gds..."
+	python3 $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
+		--path=$(realpath $(DIGITAL_GDS_DIR))/$(PBUF_DESIGN_NAME).gds \
+		--run_dir=$(realpath $(DRC_DIR))/digital/ \
+		$(DRC_PARAMS)ow for ASIC modules
 #####################################################################
 
 # Directory for digital implementation files
@@ -8,16 +13,16 @@ SYNTH_DIR := $(DIGITAL_DIR)/synth
 PNR_DIR := $(DIGITAL_DIR)/pnr
 DIGITAL_GDS_DIR := $(DIGITAL_DIR)/gds
 
-# Path to the GF180MCU PDK
-PDK_PATH := $(realpath ..)/gf180mcu-pdk
+# Path to the GF180MCU PDK from volare
+PDK_PATH := /home/tim/.volare/gf180mcuA
 
 # PDK configuration for OpenLane2
 PDK := gf180mcu
 PDK_VARIANTS := 3.3V
 STD_CELL_LIBRARY := gf180mcu_fd_sc_mcu7t5v0
 
-# Define DRC parameters based on option C
-DRC_PARAMS := -rd metal_top=9K -rd mim_option=B -rd metal_level=5LM
+# Define DRC parameters based on option C (metal_top=9K, mim_option=B, metal_level=5LM)
+DRC_PARAMS := --variant=C
 
 # Tools
 YOSYS := yosys
@@ -51,8 +56,8 @@ $(PBUF_SYNTH_SCRIPT): | $(DIGITAL_DIR)
 	@echo "hierarchy -check -top $(PBUF_DESIGN_NAME)" >> $@
 	@echo "proc; opt; fsm; opt; memory; opt" >> $@
 	@echo "techmap; opt" >> $@
-	@echo "dfflibmap -liberty $(PDK_PATH)/libraries/$(STD_CELL_LIBRARY)/latest/liberty/$(STD_CELL_LIBRARY)__tt_025C_3v30.lib" >> $@
-	@echo "abc -liberty $(PDK_PATH)/libraries/$(STD_CELL_LIBRARY)/latest/liberty/$(STD_CELL_LIBRARY)__tt_025C_3v30.lib" >> $@
+	@echo "dfflibmap -liberty $(PDK_PATH)/libs.ref/$(STD_CELL_LIBRARY)/lib/$(STD_CELL_LIBRARY)__tt_025C_3v30.lib" >> $@
+	@echo "abc -liberty $(PDK_PATH)/libs.ref/$(STD_CELL_LIBRARY)/lib/$(STD_CELL_LIBRARY)__tt_025C_3v30.lib" >> $@
 	@echo "clean" >> $@
 	@echo "write_verilog -noattr $(SYNTH_DIR)/$(PBUF_DESIGN_NAME)_synth.v" >> $@
 
@@ -91,9 +96,9 @@ openlane-pbuf: synth-pbuf $(PBUF_OPENLANE_CONFIG) | $(PNR_DIR) $(DIGITAL_GDS_DIR
 drc-pbuf: openlane-pbuf | $(DRC_DIR)
 	@mkdir -p $(DRC_DIR)/digital
 	@echo "Running DRC check on $(PBUF_DESIGN_NAME).gds..."
-	klayout -b -r $(PDK_PATH)/libraries/gf180mcu_fd_pr/latest/rules/klayout/drc/gf180mcu.drc \
-		-rd input=$(realpath $(DIGITAL_GDS_DIR))/$(PBUF_DESIGN_NAME).gds \
-		-rd report=$(realpath $(DRC_DIR))/digital/$(PBUF_DESIGN_NAME)_drc.lyrdb \
+	python3 $(PDK_PATH)/libs.tech/klayout/drc/run_drc.py \
+		--gds $(realpath $(DIGITAL_GDS_DIR))/$(PBUF_DESIGN_NAME).gds \
+		--output $(realpath $(DRC_DIR))/digital/$(PBUF_DESIGN_NAME)_drc.lyrdb \
 		$(DRC_PARAMS)
 	@echo "DRC report generated: $(DRC_DIR)/digital/$(PBUF_DESIGN_NAME)_drc.lyrdb"
 
@@ -109,7 +114,16 @@ pbuf-flow: synth-pbuf openlane-pbuf drc-pbuf
 # Add additional module implementations below
 #####################################################################
 
-# Default target
-all: pbuf-flow
+#####################################################################
+# LUTU module implementation
+#####################################################################
 
-.PHONY: all synth-pbuf openlane-pbuf drc-pbuf view-pbuf-gds pbuf-flow
+lutu-flow:
+	@echo "Building LUT Universal module (LUTU)..."
+	$(MAKE) -C lut lutu-flow
+	@echo "LUTU module built successfully."
+
+# Default target
+all: pbuf-flow lutu-flow
+
+.PHONY: all synth-pbuf openlane-pbuf drc-pbuf view-pbuf-gds pbuf-flow lutu-flow
