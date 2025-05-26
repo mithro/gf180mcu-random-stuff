@@ -2,7 +2,7 @@
 """
 Extract standard cell sizes from GF180MCU PDK and generate a CSV report.
 
-This script traverses the GF180MCU PDK standard cell libraries, extracts 
+This script traverses the GF180MCU PDK standard cell libraries, extracts
 cell dimensions from LEF files, and creates a CSV table with cell names
 and their physical dimensions in microns.
 """
@@ -11,11 +11,17 @@ import os
 import re
 import csv
 import glob
+import subprocess
 from pathlib import Path
 from cell_categorization import categorize_cell
 
-# PDK path
-PDK_PATH = os.path.join(os.getcwd(), "gf180mcu-pdk")
+# PDK path - use volare to get PDK location
+try:
+    PDK_ROOT = subprocess.check_output(['volare', 'path'], text=True).strip()
+    PDK_PATH = os.path.join(PDK_ROOT, "gf180mcuA")
+except (subprocess.CalledProcessError, FileNotFoundError):
+    # Fallback to local directory if volare is not available
+    PDK_PATH = os.path.join(os.getcwd(), "gf180mcu-pdk")
 
 # Standard cell libraries to process
 STDCELL_LIBS = [
@@ -49,80 +55,99 @@ def extract_cell_name_from_path(path):
     basename = os.path.basename(path)
     return basename.split('.')[0]
 
+def extract_cells_from_consolidated_lef(lef_file):
+    """Extract all cell sizes from a consolidated LEF file."""
+    cell_data = []
+
+    try:
+        with open(lef_file, 'r') as file:
+            content = file.read()
+
+            # Find all MACRO definitions
+            macro_pattern = re.compile(r'MACRO\s+(\S+).*?SIZE\s+(\d+\.\d+)\s+BY\s+(\d+\.\d+)\s*;.*?END\s+\1', re.DOTALL)
+            matches = macro_pattern.findall(content)
+
+            for match in matches:
+                cell_name = match[0]
+                width = float(match[1])
+                height = float(match[2])
+                cell_data.append((cell_name, width, height))
+
+    except Exception as e:
+        print(f"Error reading consolidated LEF file {lef_file}: {e}")
+
+    return cell_data
+
 def main():
     # List to store cell data
     cell_data = []
-    
+
     # Dictionary to track unique cells (to avoid duplicates)
     unique_cells = {}
-    
+
     print("Extracting standard cell sizes from GF180MCU PDK...")
-    
+
     # Process each standard cell library
     for lib in STDCELL_LIBS:
-        lib_path = os.path.join(PDK_PATH, "libraries", lib, "latest", "docs", "cells")
-        
+        lef_file = os.path.join(PDK_PATH, "libs.ref", lib, "lef", f"{lib}.lef")
+
         # Skip if library doesn't exist
-        if not os.path.exists(lib_path):
-            print(f"Library path not found: {lib_path}")
+        if not os.path.exists(lef_file):
+            print(f"LEF file not found: {lef_file}")
             continue
-        
+
         print(f"Processing library: {lib}")
-        
-        # Get all cell type directories
-        cell_types = [d for d in os.listdir(lib_path) if os.path.isdir(os.path.join(lib_path, d))]
-        
-        for cell_type in cell_types:
-            cell_dir = os.path.join(lib_path, cell_type)
-            
-            # Find all LEF files in the cell directory
-            lef_files = glob.glob(os.path.join(cell_dir, "*.lef"))
-            
-            for lef_file in lef_files:
-                # Extract cell name from file path
-                cell_name = extract_cell_name_from_path(lef_file)
-                
-                # Skip if we've already processed this cell
-                if cell_name in unique_cells:
-                    continue
-                
-                # Extract cell size
-                width, height = extract_cell_size(lef_file)
-                
-                if width is not None and height is not None:
-                    # Calculate cell area
-                    area = width * height
-                    
-                    # Get cell category/group
-                    group = categorize_cell(cell_name)
-                    
-                    # Store cell data
-                    cell_info = {
-                        'library': lib,
-                        'type': cell_type,
-                        'name': cell_name,
-                        'width_um': width,
-                        'height_um': height,
-                        'area_um2': area,
-                        'group': group
-                    }
-                    
-                    cell_data.append(cell_info)
-                    unique_cells[cell_name] = True
-    
+
+        # Extract all cells from the consolidated LEF file
+        cells_in_lef = extract_cells_from_consolidated_lef(lef_file)
+
+        for cell_name, width, height in cells_in_lef:
+            # Skip if we've already processed this cell
+            if cell_name in unique_cells:
+                continue
+
+            # Calculate cell area
+            area = width * height
+
+            # Get cell category/group
+            group = categorize_cell(cell_name)
+
+            # Extract cell type from cell name (part after __ and before the last _)
+            # e.g., gf180mcu_fd_sc_mcu7t5v0__addf_1 -> addf
+            if '__' in cell_name:
+                type_part = cell_name.split('__')[1]
+                # Remove the drive strength suffix (last part after underscore)
+                cell_type = '_'.join(type_part.split('_')[:-1]) if '_' in type_part else type_part
+            else:
+                cell_type = 'standard_cell'
+
+            # Store cell data
+            cell_info = {
+                'library': lib,
+                'type': cell_type,
+                'name': cell_name,
+                'width_um': width,
+                'height_um': height,
+                'area_um2': area,
+                'group': group
+            }
+
+            cell_data.append(cell_info)
+            unique_cells[cell_name] = True
+
     # Sort data by library and cell name
     cell_data.sort(key=lambda x: (x['library'], x['name']))
-    
+
     # Write CSV file
     csv_file = "gf180mcu_stdcell_sizes.csv"
     with open(csv_file, 'w', newline='') as file:
         fieldnames = ['library', 'type', 'name', 'width_um', 'height_um', 'area_um2', 'group']
         writer = csv.DictWriter(file, fieldnames=fieldnames)
-        
+
         writer.writeheader()
         for cell in cell_data:
             writer.writerow(cell)
-    
+
     # Print group statistics
     print("\nCell categorization summary:")
     group_stats = {}
@@ -131,10 +156,10 @@ def main():
         if group not in group_stats:
             group_stats[group] = 0
         group_stats[group] += 1
-    
+
     for group, count in sorted(group_stats.items(), key=lambda x: x[1], reverse=True):
         print(f"  {group}: {count} cells")
-    
+
     print(f"\nSuccessfully extracted {len(cell_data)} cell sizes.")
     print(f"CSV report written to: {csv_file}")
 
