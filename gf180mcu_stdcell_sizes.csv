@@ -25,12 +25,14 @@ gf180mcu_fd_sc_mcu7t5v0,aoi221,gf180mcu_fd_sc_mcu7t5v0__aoi221_1,6.16,3.92,24.14
 gf180mcu_fd_sc_mcu7t5v0,aoi221,gf180mcu_fd_sc_mcu7t5v0__aoi221_2,12.88,3.92,50.4896,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,aoi221,gf180mcu_fd_sc_mcu7t5v0__aoi221_4,22.4,3.92,87.80799999999999,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,aoi222,gf180mcu_fd_sc_mcu7t5v0__aoi222_1,7.84,3.92,30.732799999999997,aoi_oai
+gf180mcu_fd_sc_mcu7t5v0,aoi222,gf180mcu_fd_sc_mcu7t5v0__aoi222_2,14.0,3.92,54.879999999999995,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,aoi222,gf180mcu_fd_sc_mcu7t5v0__aoi222_4,26.32,3.92,103.1744,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,aoi22,gf180mcu_fd_sc_mcu7t5v0__aoi22_1,5.04,3.92,19.7568,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,aoi22,gf180mcu_fd_sc_mcu7t5v0__aoi22_2,8.96,3.92,35.123200000000004,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,aoi22,gf180mcu_fd_sc_mcu7t5v0__aoi22_4,17.92,3.92,70.24640000000001,aoi_oai
 gf180mcu_fd_sc_mcu7t5v0,buf,gf180mcu_fd_sc_mcu7t5v0__buf_1,3.36,3.92,13.171199999999999,buffers
 gf180mcu_fd_sc_mcu7t5v0,buf,gf180mcu_fd_sc_mcu7t5v0__buf_12,21.28,3.92,83.41760000000001,buffers
+gf180mcu_fd_sc_mcu7t5v0,buf,gf180mcu_fd_sc_mcu7t5v0__buf_16,28.0,3.92,109.75999999999999,buffers
 gf180mcu_fd_sc_mcu7t5v0,buf,gf180mcu_fd_sc_mcu7t5v0__buf_2,4.48,3.92,17.561600000000002,buffers
 gf180mcu_fd_sc_mcu7t5v0,buf,gf180mcu_fd_sc_mcu7t5v0__buf_20,34.72,3.92,136.1024,buffers
 gf180mcu_fd_sc_mcu7t5v0,buf,gf180mcu_fd_sc_mcu7t5v0__buf_3,5.6,3.92,21.951999999999998,buffers
@@ -45,6 +47,7 @@ gf180mcu_fd_sc_mcu7t5v0,bufz,gf180mcu_fd_sc_mcu7t5v0__bufz_4,12.32,3.92,48.2944,
 gf180mcu_fd_sc_mcu7t5v0,bufz,gf180mcu_fd_sc_mcu7t5v0__bufz_8,19.04,3.92,74.6368,buffers
 gf180mcu_fd_sc_mcu7t5v0,clkbuf,gf180mcu_fd_sc_mcu7t5v0__clkbuf_1,3.36,3.92,13.171199999999999,clock
 gf180mcu_fd_sc_mcu7t5v0,clkbuf,gf180mcu_fd_sc_mcu7t5v0__clkbuf_12,21.28,3.92,83.41760000000001,clock
+gf180mcu_fd_sc_mcu7t5v0,clkbuf,gf180mcu_fd_sc_mcu7t5v0__clkbuf_16,28.0,3.92,109.75999999999999,clock
 gf180mcu_fd_sc_mcu7t5v0,clkbuf,gf180mcu_fd_sc_mcu7t5v0__clkbuf_2,4.48,3.92,17.561600000000002,clock
 gf180mcu_fd_sc_mcu7t5v0,clkbuf,gf180mcu_fd_sc_mcu7t5v0__clkbuf_20,34.72,3.92,136.1024,clock
 gf180mcu_fd_sc_mcu7t5v0,clkbuf,gf180mcu_fd_sc_mcu7t5v0__clkbuf_3,7.84,3.92,30.732799999999997,clock
@@ -88,6 +91,7 @@ gf180mcu_fd_sc_mcu7t5v0,dlya,gf180mcu_fd_sc_mcu7t5v0__dlya_4,9.52,3.92,37.3184,d
 gf180mcu_fd_sc_mcu7t5v0,dlyb,gf180mcu_fd_sc_mcu7t5v0__dlyb_1,8.96,3.92,35.123200000000004,delay
 gf180mcu_fd_sc_mcu7t5v0,dlyb,gf180mcu_fd_sc_mcu7t5v0__dlyb_2,10.08,3.92,39.5136,delay
 gf180mcu_fd_sc_mcu7t5v0,dlyb,gf180mcu_fd_sc_mcu7t5v0__dlyb_4,12.32,3.92,48.2944,delay
+gf180mcu_fd_sc_mcu7t5v0,dlyc,gf180mcu_fd_sc_mcu7t5v0__dlyc_1,14.0,3.92,54.879999999999995,delay
 gf180mcu_fd_sc_mcu7t5v0,dlyc,gf180mcu_fd_sc_mcu7t5v0__dlyc_2,15.12,3.92,59.270399999999995,delay
 gf180mcu_fd_sc_mcu7t5v0,dlyc,gf180mcu_fd_sc_mcu7t5v0__dlyc_4,17.36,3.92,68.0512,delay
 gf180mcu_fd_sc_mcu7t5v0,dlyd,gf180mcu_fd_sc_mcu7t5v0__dlyd_1,19.04,3.92,74.6368,delay
@@ -136,6 +140,7 @@ gf180mcu_fd_sc_mcu7t5v0,latrnq,gf180mcu_fd_sc_mcu7t5v0__latrnq_1,12.32,3.92,48.2
 gf180mcu_fd_sc_mcu7t5v0,latrnq,gf180mcu_fd_sc_mcu7t5v0__latrnq_2,13.44,3.92,52.684799999999996,latches
 gf180mcu_fd_sc_mcu7t5v0,latrnq,gf180mcu_fd_sc_mcu7t5v0__latrnq_4,17.36,3.92,68.0512,latches
 gf180mcu_fd_sc_mcu7t5v0,latrsnq,gf180mcu_fd_sc_mcu7t5v0__latrsnq_1,13.44,3.92,52.684799999999996,latches
+gf180mcu_fd_sc_mcu7t5v0,latrsnq,gf180mcu_fd_sc_mcu7t5v0__latrsnq_2,14.0,3.92,54.879999999999995,latches
 gf180mcu_fd_sc_mcu7t5v0,latrsnq,gf180mcu_fd_sc_mcu7t5v0__latrsnq_4,17.36,3.92,68.0512,latches
 gf180mcu_fd_sc_mcu7t5v0,latsnq,gf180mcu_fd_sc_mcu7t5v0__latsnq_1,11.76,3.92,46.099199999999996,latches
 gf180mcu_fd_sc_mcu7t5v0,latsnq,gf180mcu_fd_sc_mcu7t5v0__latsnq_2,12.32,3.92,48.2944,latches
@@ -204,6 +209,7 @@ gf180mcu_fd_sc_mcu7t5v0,sdffrnq,gf180mcu_fd_sc_mcu7t5v0__sdffrnq_1,24.08,3.92,94
 gf180mcu_fd_sc_mcu7t5v0,sdffrnq,gf180mcu_fd_sc_mcu7t5v0__sdffrnq_2,25.2,3.92,98.78399999999999,flip_flops
 gf180mcu_fd_sc_mcu7t5v0,sdffrnq,gf180mcu_fd_sc_mcu7t5v0__sdffrnq_4,27.44,3.92,107.5648,flip_flops
 gf180mcu_fd_sc_mcu7t5v0,sdffrsnq,gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_1,26.88,3.92,105.36959999999999,flip_flops
+gf180mcu_fd_sc_mcu7t5v0,sdffrsnq,gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_2,28.0,3.92,109.75999999999999,flip_flops
 gf180mcu_fd_sc_mcu7t5v0,sdffrsnq,gf180mcu_fd_sc_mcu7t5v0__sdffrsnq_4,30.24,3.92,118.54079999999999,flip_flops
 gf180mcu_fd_sc_mcu7t5v0,sdffsnq,gf180mcu_fd_sc_mcu7t5v0__sdffsnq_1,25.2,3.92,98.78399999999999,flip_flops
 gf180mcu_fd_sc_mcu7t5v0,sdffsnq,gf180mcu_fd_sc_mcu7t5v0__sdffsnq_2,26.32,3.92,103.1744,flip_flops
@@ -248,12 +254,14 @@ gf180mcu_fd_sc_mcu9t5v0,aoi221,gf180mcu_fd_sc_mcu9t5v0__aoi221_1,6.16,5.04,31.04
 gf180mcu_fd_sc_mcu9t5v0,aoi221,gf180mcu_fd_sc_mcu9t5v0__aoi221_2,11.76,5.04,59.2704,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,aoi221,gf180mcu_fd_sc_mcu9t5v0__aoi221_4,22.4,5.04,112.89599999999999,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,aoi222,gf180mcu_fd_sc_mcu9t5v0__aoi222_1,7.84,5.04,39.5136,aoi_oai
+gf180mcu_fd_sc_mcu9t5v0,aoi222,gf180mcu_fd_sc_mcu9t5v0__aoi222_2,14.0,5.04,70.56,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,aoi222,gf180mcu_fd_sc_mcu9t5v0__aoi222_4,26.32,5.04,132.6528,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,aoi22,gf180mcu_fd_sc_mcu9t5v0__aoi22_1,5.04,5.04,25.401600000000002,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,aoi22,gf180mcu_fd_sc_mcu9t5v0__aoi22_2,8.96,5.04,45.15840000000001,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,aoi22,gf180mcu_fd_sc_mcu9t5v0__aoi22_4,17.36,5.04,87.4944,aoi_oai
 gf180mcu_fd_sc_mcu9t5v0,buf,gf180mcu_fd_sc_mcu9t5v0__buf_1,3.36,5.04,16.9344,buffers
 gf180mcu_fd_sc_mcu9t5v0,buf,gf180mcu_fd_sc_mcu9t5v0__buf_12,21.28,5.04,107.25120000000001,buffers
+gf180mcu_fd_sc_mcu9t5v0,buf,gf180mcu_fd_sc_mcu9t5v0__buf_16,28.0,5.04,141.12,buffers
 gf180mcu_fd_sc_mcu9t5v0,buf,gf180mcu_fd_sc_mcu9t5v0__buf_2,4.48,5.04,22.579200000000004,buffers
 gf180mcu_fd_sc_mcu9t5v0,buf,gf180mcu_fd_sc_mcu9t5v0__buf_20,34.72,5.04,174.9888,buffers
 gf180mcu_fd_sc_mcu9t5v0,buf,gf180mcu_fd_sc_mcu9t5v0__buf_3,5.6,5.04,28.223999999999997,buffers
@@ -268,6 +276,7 @@ gf180mcu_fd_sc_mcu9t5v0,bufz,gf180mcu_fd_sc_mcu9t5v0__bufz_4,11.76,5.04,59.2704,
 gf180mcu_fd_sc_mcu9t5v0,bufz,gf180mcu_fd_sc_mcu9t5v0__bufz_8,18.48,5.04,93.1392,buffers
 gf180mcu_fd_sc_mcu9t5v0,clkbuf,gf180mcu_fd_sc_mcu9t5v0__clkbuf_1,3.36,5.04,16.9344,clock
 gf180mcu_fd_sc_mcu9t5v0,clkbuf,gf180mcu_fd_sc_mcu9t5v0__clkbuf_12,21.28,5.04,107.25120000000001,clock
+gf180mcu_fd_sc_mcu9t5v0,clkbuf,gf180mcu_fd_sc_mcu9t5v0__clkbuf_16,28.0,5.04,141.12,clock
 gf180mcu_fd_sc_mcu9t5v0,clkbuf,gf180mcu_fd_sc_mcu9t5v0__clkbuf_2,4.48,5.04,22.579200000000004,clock
 gf180mcu_fd_sc_mcu9t5v0,clkbuf,gf180mcu_fd_sc_mcu9t5v0__clkbuf_20,34.72,5.04,174.9888,clock
 gf180mcu_fd_sc_mcu9t5v0,clkbuf,gf180mcu_fd_sc_mcu9t5v0__clkbuf_3,7.84,5.04,39.5136,clock
@@ -357,6 +366,7 @@ gf180mcu_fd_sc_mcu9t5v0,latq,gf180mcu_fd_sc_mcu9t5v0__latq_1,11.2,5.04,56.447999
 gf180mcu_fd_sc_mcu9t5v0,latq,gf180mcu_fd_sc_mcu9t5v0__latq_2,12.32,5.04,62.092800000000004,latches
 gf180mcu_fd_sc_mcu9t5v0,latq,gf180mcu_fd_sc_mcu9t5v0__latq_4,15.68,5.04,79.0272,latches
 gf180mcu_fd_sc_mcu9t5v0,latrnq,gf180mcu_fd_sc_mcu9t5v0__latrnq_1,12.88,5.04,64.9152,latches
+gf180mcu_fd_sc_mcu9t5v0,latrnq,gf180mcu_fd_sc_mcu9t5v0__latrnq_2,14.0,5.04,70.56,latches
 gf180mcu_fd_sc_mcu9t5v0,latrnq,gf180mcu_fd_sc_mcu9t5v0__latrnq_4,17.92,5.04,90.31680000000001,latches
 gf180mcu_fd_sc_mcu9t5v0,latrsnq,gf180mcu_fd_sc_mcu9t5v0__latrsnq_1,13.44,5.04,67.7376,latches
 gf180mcu_fd_sc_mcu9t5v0,latrsnq,gf180mcu_fd_sc_mcu9t5v0__latrsnq_2,14.56,5.04,73.3824,latches
@@ -375,6 +385,7 @@ gf180mcu_fd_sc_mcu9t5v0,nand2,gf180mcu_fd_sc_mcu9t5v0__nand2_2,5.04,5.04,25.4016
 gf180mcu_fd_sc_mcu9t5v0,nand2,gf180mcu_fd_sc_mcu9t5v0__nand2_4,8.96,5.04,45.15840000000001,logic_gates
 gf180mcu_fd_sc_mcu9t5v0,nand3,gf180mcu_fd_sc_mcu9t5v0__nand3_1,3.92,5.04,19.7568,logic_gates
 gf180mcu_fd_sc_mcu9t5v0,nand3,gf180mcu_fd_sc_mcu9t5v0__nand3_2,7.28,5.04,36.6912,logic_gates
+gf180mcu_fd_sc_mcu9t5v0,nand3,gf180mcu_fd_sc_mcu9t5v0__nand3_4,14.0,5.04,70.56,logic_gates
 gf180mcu_fd_sc_mcu9t5v0,nand4,gf180mcu_fd_sc_mcu9t5v0__nand4_1,5.04,5.04,25.401600000000002,logic_gates
 gf180mcu_fd_sc_mcu9t5v0,nand4,gf180mcu_fd_sc_mcu9t5v0__nand4_2,8.96,5.04,45.15840000000001,logic_gates
 gf180mcu_fd_sc_mcu9t5v0,nand4,gf180mcu_fd_sc_mcu9t5v0__nand4_4,17.36,5.04,87.4944,logic_gates
