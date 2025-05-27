@@ -18,16 +18,33 @@ from cell_categorization import categorize_cell
 # PDK path - use volare to get PDK location
 try:
     PDK_ROOT = subprocess.check_output(['volare', 'path'], text=True).strip()
-    PDK_PATH = os.path.join(PDK_ROOT, "gf180mcuA")
 except (subprocess.CalledProcessError, FileNotFoundError):
     # Fallback to local directory if volare is not available
-    PDK_PATH = os.path.join(os.getcwd(), "gf180mcu-pdk")
+    PDK_ROOT = os.getcwd()
+
+# Update PDK paths to handle both GF180MCU and Sky130
+PDK_PATHS = {
+    "gf180mcu": os.path.join(PDK_ROOT, "gf180mcuA"),
+    "sky130": os.path.join(PDK_ROOT, "sky130A")
+}
 
 # Standard cell libraries to process
 STDCELL_LIBS = [
     "gf180mcu_fd_sc_mcu7t5v0",  # 7 track
     "gf180mcu_fd_sc_mcu9t5v0",  # 9 track
 ]
+
+# Add support for Sky130 PDK
+SKY130_LIBS = [
+    "sky130_fd_sc_hd",  # High density
+    "sky130_fd_sc_hs",  # High speed
+    "sky130_fd_sc_ms",  # Medium speed
+    "sky130_fd_sc_ls",  # Low speed
+    "sky130_fd_sc_hdll" # High density, low leakage
+]
+
+# Extend the list of standard cell libraries to include Sky130
+STDCELL_LIBS.extend(SKY130_LIBS)
 
 # Regular expression to extract cell size from LEF files
 SIZE_PATTERN = re.compile(r'SIZE\s+(\d+\.\d+)\s+BY\s+(\d+\.\d+)\s*;')
@@ -89,7 +106,16 @@ def main():
 
     # Process each standard cell library
     for lib in STDCELL_LIBS:
-        lef_file = os.path.join(PDK_PATH, "libs.ref", lib, "lef", f"{lib}.lef")
+        # Determine the PDK path based on the library name
+        if lib.startswith("gf180mcu"):
+            pdk_path = PDK_PATHS["gf180mcu"]
+        elif lib.startswith("sky130"):
+            pdk_path = PDK_PATHS["sky130"]
+        else:
+            print(f"Unknown library prefix for {lib}")
+            continue
+
+        lef_file = os.path.join(pdk_path, "libs.ref", lib, "lef", f"{lib}.lef")
 
         # Skip if library doesn't exist
         if not os.path.exists(lef_file):
