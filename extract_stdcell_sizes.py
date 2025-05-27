@@ -1,53 +1,58 @@
 #!/usr/bin/env python3
 """
-Extract standard cell sizes from GF180MCU PDK and generate a CSV report.
+Extract standard cell sizes from PDK and generate a CSV report.
 
-This script traverses the GF180MCU PDK standard cell libraries, extracts
-cell dimensions from LEF files, and creates a CSV table with cell names
-and their physical dimensions in microns.
+This script traverses PDK standard cell libraries, extracts cell dimensions 
+from LEF files, and creates a CSV table with cell names and their physical 
+dimensions in microns.
 """
 
 import os
 import re
 import csv
 import glob
+import argparse
 import subprocess
 from pathlib import Path
 from cell_categorization import categorize_cell
 
-# PDK path - use volare to get PDK location
-try:
-    PDK_ROOT = subprocess.check_output(['volare', 'path'], text=True).strip()
-except (subprocess.CalledProcessError, FileNotFoundError):
-    # Fallback to local directory if volare is not available
-    PDK_ROOT = os.getcwd()
-
-# Update PDK paths to handle both GF180MCU and Sky130
-PDK_PATHS = {
-    "gf180mcu": os.path.join(PDK_ROOT, "gf180mcuA"),
-    "sky130": os.path.join(PDK_ROOT, "sky130A")
-}
-
-# Standard cell libraries to process
-STDCELL_LIBS = [
-    "gf180mcu_fd_sc_mcu7t5v0",  # 7 track
-    "gf180mcu_fd_sc_mcu9t5v0",  # 9 track
-]
-
-# Add support for Sky130 PDK
-SKY130_LIBS = [
-    "sky130_fd_sc_hd",  # High density
-    "sky130_fd_sc_hs",  # High speed
-    "sky130_fd_sc_ms",  # Medium speed
-    "sky130_fd_sc_ls",  # Low speed
-    "sky130_fd_sc_hdll" # High density, low leakage
-]
-
-# Extend the list of standard cell libraries to include Sky130
-STDCELL_LIBS.extend(SKY130_LIBS)
-
 # Regular expression to extract cell size from LEF files
 SIZE_PATTERN = re.compile(r'SIZE\s+(\d+\.\d+)\s+BY\s+(\d+\.\d+)\s*;')
+
+def get_pdk_path(pdk_name):
+    """Get the PDK path using volare."""
+    try:
+        # Get volare root path
+        volare_root = subprocess.check_output(['volare', 'path'], text=True).strip()
+        
+        # Get the specific PDK version path - search for the enabled version
+        pdk_versions_path = os.path.join(volare_root, "volare", pdk_name, "versions")
+        
+        if not os.path.exists(pdk_versions_path):
+            print(f"PDK '{pdk_name}' not found in volare at {pdk_versions_path}")
+            return None
+        
+        # Try to find enabled version first
+        try:
+            enabled_version = subprocess.check_output(
+                f"find {pdk_versions_path} -name 'enabled' -type l -exec readlink {{}} \\;", 
+                shell=True, text=True
+            ).strip()
+            if enabled_version:
+                return os.path.join(pdk_versions_path, enabled_version, f"{pdk_name}A")
+        except subprocess.CalledProcessError:
+            pass
+        
+        # Otherwise, use the first version found
+        versions = [d for d in os.listdir(pdk_versions_path) 
+                   if os.path.isdir(os.path.join(pdk_versions_path, d))]
+        if versions:
+            return os.path.join(pdk_versions_path, versions[0], f"{pdk_name}A")
+        
+        return None
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        print(f"Error getting PDK path with volare: {e}")
+        return None
 
 def extract_cell_size(lef_file):
     """Extract cell width and height from a LEF file."""
@@ -95,26 +100,66 @@ def extract_cells_from_consolidated_lef(lef_file):
 
     return cell_data
 
+def discover_stdcell_libs(pdk_path):
+    """Discover standard cell libraries in the PDK path."""
+    if not pdk_path or not os.path.exists(pdk_path):
+        print(f"PDK path {pdk_path} does not exist")
+        return []
+    
+    # Check for libs.ref directory
+    libs_ref_path = os.path.join(pdk_path, "libs.ref")
+    if not os.path.exists(libs_ref_path):
+        print(f"libs.ref directory not found in {pdk_path}")
+        return []
+    
+    # Find all potential standard cell libraries
+    stdcell_libs = []
+    
+    for lib_dir in os.listdir(libs_ref_path):
+        lib_path = os.path.join(libs_ref_path, lib_dir)
+        
+        # Check if this looks like a standard cell library
+        # Most PDKs use fd_sc_ prefix for standard cell libraries
+        if ("fd_sc" in lib_dir or "fd_sc_" in lib_dir) and os.path.isdir(lib_path):
+            lef_dir = os.path.join(lib_path, "lef")
+            
+            if os.path.exists(lef_dir):
+                # Check if a matching LEF file exists for this library
+                lef_file = os.path.join(lef_dir, f"{lib_dir}.lef")
+                if os.path.exists(lef_file):
+                    stdcell_libs.append(lib_dir)
+    
+    return stdcell_libs
+
 def main():
+    parser = argparse.ArgumentParser(description="Extract standard cell sizes from PDK and generate a CSV report.")
+    parser.add_argument('--pdk', type=str, default="gf180mcu", help="PDK name (e.g., gf180mcu, sky130)")
+    parser.add_argument('--output', type=str, help="Output CSV file (default: <pdk>_stdcell_sizes.csv)")
+    args = parser.parse_args()
+
+    pdk_name = args.pdk
+    output_file = args.output or f"{pdk_name}_stdcell_sizes.csv"
+
+    # Get PDK path
+    pdk_path = get_pdk_path(pdk_name)
+    if not pdk_path:
+        print(f"Failed to find PDK path for {pdk_name}.")
+        return
+
+    # Discover standard cell libraries in the PDK
+    stdcell_libs = discover_stdcell_libs(pdk_path)
+
     # List to store cell data
     cell_data = []
 
     # Dictionary to track unique cells (to avoid duplicates)
     unique_cells = {}
 
-    print("Extracting standard cell sizes from GF180MCU PDK...")
+    print(f"Extracting standard cell sizes from {pdk_name} PDK...")
 
     # Process each standard cell library
     for lib in STDCELL_LIBS:
-        # Determine the PDK path based on the library name
-        if lib.startswith("gf180mcu"):
-            pdk_path = PDK_PATHS["gf180mcu"]
-        elif lib.startswith("sky130"):
-            pdk_path = PDK_PATHS["sky130"]
-        else:
-            print(f"Unknown library prefix for {lib}")
-            continue
-
+        # All libraries are in the same PDK path we discovered earlier
         lef_file = os.path.join(pdk_path, "libs.ref", lib, "lef", f"{lib}.lef")
 
         # Skip if library doesn't exist
@@ -165,7 +210,7 @@ def main():
     cell_data.sort(key=lambda x: (x['library'], x['name']))
 
     # Write CSV file
-    csv_file = "gf180mcu_stdcell_sizes.csv"
+    csv_file = output_file
     with open(csv_file, 'w', newline='') as file:
         fieldnames = ['library', 'type', 'name', 'width_um', 'height_um', 'area_um2', 'group']
         writer = csv.DictWriter(file, fieldnames=fieldnames)
