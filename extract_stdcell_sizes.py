@@ -2,9 +2,16 @@
 """
 Extract standard cell sizes from PDK and generate a CSV report.
 
-This script traverses PDK standard cell libraries, extracts cell dimensions 
-from LEF files, and creates a CSV table with cell names and their physical 
+This script traverses PDK standard cell libraries, extracts cell dimensions
+from LEF files, and creates a CSV table with cell names and their physical
 dimensions in microns.
+
+Usage:
+    python extract_stdcell_sizes.py --pdk <pdk_name> [--output <output_file>]
+
+Arguments:
+    --pdk       PDK name (default: gf180mcu)
+    --output    Output CSV file (default: <pdk>_stdcell_sizes.csv)
 """
 
 import os
@@ -24,31 +31,31 @@ def get_pdk_path(pdk_name):
     try:
         # Get volare root path
         volare_root = subprocess.check_output(['volare', 'path'], text=True).strip()
-        
+
         # Get the specific PDK version path - search for the enabled version
         pdk_versions_path = os.path.join(volare_root, "volare", pdk_name, "versions")
-        
+
         if not os.path.exists(pdk_versions_path):
             print(f"PDK '{pdk_name}' not found in volare at {pdk_versions_path}")
             return None
-        
+
         # Try to find enabled version first
         try:
             enabled_version = subprocess.check_output(
-                f"find {pdk_versions_path} -name 'enabled' -type l -exec readlink {{}} \\;", 
+                f"find {pdk_versions_path} -name 'enabled' -type l -exec readlink {{}} \\;",
                 shell=True, text=True
             ).strip()
             if enabled_version:
                 return os.path.join(pdk_versions_path, enabled_version, f"{pdk_name}A")
         except subprocess.CalledProcessError:
             pass
-        
+
         # Otherwise, use the first version found
-        versions = [d for d in os.listdir(pdk_versions_path) 
+        versions = [d for d in os.listdir(pdk_versions_path)
                    if os.path.isdir(os.path.join(pdk_versions_path, d))]
         if versions:
             return os.path.join(pdk_versions_path, versions[0], f"{pdk_name}A")
-        
+
         return None
     except (subprocess.CalledProcessError, FileNotFoundError) as e:
         print(f"Error getting PDK path with volare: {e}")
@@ -105,30 +112,30 @@ def discover_stdcell_libs(pdk_path):
     if not pdk_path or not os.path.exists(pdk_path):
         print(f"PDK path {pdk_path} does not exist")
         return []
-    
+
     # Check for libs.ref directory
     libs_ref_path = os.path.join(pdk_path, "libs.ref")
     if not os.path.exists(libs_ref_path):
         print(f"libs.ref directory not found in {pdk_path}")
         return []
-    
+
     # Find all potential standard cell libraries
     stdcell_libs = []
-    
+
     for lib_dir in os.listdir(libs_ref_path):
         lib_path = os.path.join(libs_ref_path, lib_dir)
-        
+
         # Check if this looks like a standard cell library
         # Most PDKs use fd_sc_ prefix for standard cell libraries
         if ("fd_sc" in lib_dir or "fd_sc_" in lib_dir) and os.path.isdir(lib_path):
             lef_dir = os.path.join(lib_path, "lef")
-            
+
             if os.path.exists(lef_dir):
                 # Check if a matching LEF file exists for this library
                 lef_file = os.path.join(lef_dir, f"{lib_dir}.lef")
                 if os.path.exists(lef_file):
                     stdcell_libs.append(lib_dir)
-    
+
     return stdcell_libs
 
 def main():
@@ -149,6 +156,12 @@ def main():
     # Discover standard cell libraries in the PDK
     stdcell_libs = discover_stdcell_libs(pdk_path)
 
+    if not stdcell_libs:
+        print(f"No standard cell libraries found for {pdk_name}.")
+        return
+
+    print(f"Found {len(stdcell_libs)} standard cell libraries: {', '.join(stdcell_libs)}")
+
     # List to store cell data
     cell_data = []
 
@@ -158,7 +171,7 @@ def main():
     print(f"Extracting standard cell sizes from {pdk_name} PDK...")
 
     # Process each standard cell library
-    for lib in STDCELL_LIBS:
+    for lib in stdcell_libs:
         # All libraries are in the same PDK path we discovered earlier
         lef_file = os.path.join(pdk_path, "libs.ref", lib, "lef", f"{lib}.lef")
 
