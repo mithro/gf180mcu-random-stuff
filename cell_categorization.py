@@ -21,28 +21,12 @@ def categorize_cell(cell_name):
     if not cell_name:
         return "other"
 
-    # Handle Sky130 cell names (e.g., sky130_fd_sc_hd__a22oi_4)
-    if cell_name.startswith("sky130_"):
-        # Extract the part after the last double underscore and before the last underscore
-        parts = cell_name.split("__")
-        if len(parts) > 1:
-            # Extract base cell type (without size/drive strength suffix)
-            cell_base = parts[-1]
-            if '_' in cell_base:
-                # Remove the trailing size number (e.g., '_4', '_1')
-                base_name = re.sub(r'_\d+$', '', cell_base)
-            else:
-                base_name = cell_base
-        else:
-            base_name = cell_name
-    # For GF180MCU fully qualified names (with library prefix), extract just the cell part
-    elif "__" in cell_name:
+    # For fully qualified names (with double underscores), extract the part after the last '__'
+    if "__" in cell_name:
         cell_name = cell_name.split("__")[-1]
-        # Remove size suffix if present
-        base_name = re.sub(r'_(?:[1-9]|1[0-9]|2[0-9]|3[0-2]|64)$', '', cell_name)
-    else:
-        # Remove size suffix if present
-        base_name = re.sub(r'_(?:[1-9]|1[0-9]|2[0-9]|3[0-2]|64)$', '', cell_name)
+    
+    # Remove trailing size/strength number if present
+    base_name = re.sub(r'_\d+$', '', cell_name)
     
     name_lower = base_name.lower()
 
