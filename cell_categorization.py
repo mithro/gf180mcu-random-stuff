@@ -33,10 +33,10 @@ def categorize_cell(cell_name):
     # Define categories with patterns for both GF180MCU and Sky130 cells
     categories = [
         ('clock',       ['clk', 'icgt']),
-        ('aoi_oai',     ['aoi', 'oai', 'a21bo', 'a21o', 'a22oi', 'a22o', 'a2bb', 'a31o', 'a32o']),
+        ('aoi_oai',     ['aoi', 'oai', 'a21bo', 'a21o', 'a22oi', 'a22o', 'a2bb', 'a31o', 'a32o', 'o2111a', 'o211a', 'o21a', 'o221a']),
         ('arithmetic',  ['add', 'addf', 'addh', 'fa_', 'ha_', 'fa1', 'ha1', 'fa', 'ha']),
         ('buffers',     ['inv', 'buf', 'bufz', 'clkbuf', 'clkinv']),
-        ('logic_gates', ['and', 'or', 'nand', 'nor', 'xor', 'xnor', 'maj', 'o2111a', 'o211a', 'o21a', 'o221a']),
+        ('logic_gates', ['and', 'or', 'nand', 'nor', 'xor', 'xnor', 'maj']),
         ('flip_flops',  ['dff', 'sdff', 'dfxbp', 'dfxtp', 'dfsbp', 'dfstp', 'edfxbp', 'edfxtp', 'sdfrtp', 'sdfxbp', 'sdfxtp', 'sdfrtn']),
         ('latches',     ['lat', 'dlr', 'dlrb', 'dlrbn', 'dlrbp', 'dlrtn', 'dlrtp']),
         ('mux',         ['mux']),
