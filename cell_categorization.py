@@ -32,13 +32,13 @@ def categorize_cell(cell_name):
 
     # Define categories with patterns for both GF180MCU and Sky130 cells
     categories = [
-        ('clock',       ['clk', 'icgt']),
+        ('clock',       ['clk', 'icgt', 'clkbuf', 'clkinv']),
         ('aoi_oai',     ['aoi', 'oai', 'a21bo', 'a21o', 'a22oi', 'a22o', 'a2bb', 'a31o', 'a32o', 'o2111a', 'o211a', 'o21a', 'o221a']),
-        ('arithmetic',  ['add', 'addf', 'addh', 'fa_', 'ha_', 'fa1', 'ha1', 'fa', 'ha']),
-        ('buffers',     ['inv', 'buf', 'bufz', 'clkbuf', 'clkinv']),
+        ('arithmetic',  ['add', 'addf', 'addh', 'fa', 'ha']),
+        ('buffers',     ['inv', 'buf', 'bufz']),
         ('logic_gates', ['and', 'or', 'nand', 'nor', 'xor', 'xnor', 'maj']),
-        ('flip_flops',  ['dff', 'sdff', 'dfxbp', 'dfxtp', 'dfsbp', 'dfstp', 'edfxbp', 'edfxtp', 'sdfrtp', 'sdfxbp', 'sdfxtp', 'sdfrtn']),
-        ('latches',     ['lat', 'dlr', 'dlrb', 'dlrbn', 'dlrbp', 'dlrtn', 'dlrtp']),
+        ('flip_flops',  ['dff', 'sdff', 'df', 'edf', 'sdf']),
+        ('latches',     ['lat', 'dlr']),
         ('mux',         ['mux']),
         ('delay',       ['dly']),
         ('special',     ['fill', 'tie', 'endcap', 'antenna', 'hold', 'tap', 'decap', 'lpflow', 'diode']),
