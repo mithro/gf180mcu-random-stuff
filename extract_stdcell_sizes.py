@@ -107,6 +107,14 @@ def extract_cells_from_consolidated_lef(lef_file):
 
     return cell_data
 
+def is_stdcell(s):
+    if "fd_sc" in s:
+        return True
+    if "stdcell" in s:
+        return True
+    return False
+
+
 def discover_stdcell_libs(pdk_path):
     """Discover standard cell libraries in the PDK path."""
     if not pdk_path or not os.path.exists(pdk_path):
@@ -127,7 +135,8 @@ def discover_stdcell_libs(pdk_path):
 
         # Check if this looks like a standard cell library
         # Most PDKs use fd_sc_ prefix for standard cell libraries
-        if ("fd_sc" in lib_dir or "fd_sc_" in lib_dir) and os.path.isdir(lib_path):
+        print(lib_path, is_stdcell(lib_path))
+        if is_stdcell(lib_dir) and os.path.isdir(lib_path):
             lef_dir = os.path.join(lib_path, "lef")
 
             if os.path.exists(lef_dir):
@@ -137,6 +146,16 @@ def discover_stdcell_libs(pdk_path):
                     stdcell_libs.append(lib_dir)
 
     return stdcell_libs
+
+
+def std_cell_name(cell_name):
+    if '__' in cell_name:
+        type_part = cell_name.split('__')[1]
+        # Remove the drive strength suffix (last part after underscore)
+        return '_'.join(type_part.split('_')[:-1]) if '_' in type_part else type_part
+    if 'sg13g2' in cell_name:
+        return cell_name.replace('sg13g2_', '')
+
 
 def main():
     parser = argparse.ArgumentParser(description="Extract standard cell sizes from PDK and generate a CSV report.")
@@ -198,12 +217,7 @@ def main():
 
             # Extract cell type from cell name (part after __ and before the last _)
             # e.g., gf180mcu_fd_sc_mcu7t5v0__addf_1 -> addf
-            if '__' in cell_name:
-                type_part = cell_name.split('__')[1]
-                # Remove the drive strength suffix (last part after underscore)
-                cell_type = '_'.join(type_part.split('_')[:-1]) if '_' in type_part else type_part
-            else:
-                cell_type = 'standard_cell'
+            cell_type = std_cell_name(cell_name)
 
             # Store cell data
             cell_info = {
