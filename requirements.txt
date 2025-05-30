@@ -3,7 +3,7 @@ docopt
 gdsfactory>=7.11.2
 requests>=2.31.0
 numpy>=1.24.0
-git+https://github.com/mithro/gdsfactory-gf180mcu.git#egg=gf180
+gf180mcu
 
 # Place and Route dependencies
 volare>=0.12.0
