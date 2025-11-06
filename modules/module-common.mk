@@ -1,7 +1,9 @@
 # Common Makefile settings for module directories
 
 # Include the project-wide common settings
-include ../common.mk
+# Get the directory where this makefile is located
+MODULE_COMMON_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
+include $(MODULE_COMMON_DIR)../common.mk
 
 # Module-specific settings
 SYNTH_DIR ?= $(DIGITAL_DIR)/$(MODULE_NAME)/synth
